@@ -6,7 +6,7 @@ Blocks committing `.env` / `.env.*` files and flags common secret patterns befor
 
 ## Install
 
-It's not on PyPI, so install it straight from GitHub:
+Requires Python 3.9 or newer. Install it straight from GitHub:
 
 ```bash
 pipx install git+https://github.com/kaygaaf/dotenv-guard
@@ -101,7 +101,7 @@ repos:
 ## Tests
 
 ```bash
-python -m unittest
+python -m unittest discover -s tests
 ```
 
 ## Support
