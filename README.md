@@ -82,7 +82,13 @@ repos:
       - id: dotenv-guard
 ```
 
-Pin a rev that exists. The hook runs `dotenv-guard check-staged`.
+Save the snippet in `.pre-commit-config.yaml` at the root of your project. With `pre-commit` installed, run this once in each clone to enable the hook:
+
+```bash
+pre-commit install
+```
+
+To try it without making a commit, stage the files you want to check and run `pre-commit run dotenv-guard`. The hook runs `dotenv-guard check-staged`, so it checks the index, not unstaged edits.
 
 To use the copy you installed locally:
 
