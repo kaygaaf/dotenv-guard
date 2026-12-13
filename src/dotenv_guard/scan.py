@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import stat
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -157,6 +158,9 @@ def _scan_file(path: Path, seen: set[Path]) -> tuple[list[Finding], int]:
     seen.add(real)
 
     try:
+        # os.walk also lists pipes, sockets and devices as filenames.
+        if not stat.S_ISREG(path.stat().st_mode):
+            return [], 0
         with path.open("rb") as handle:
             data = handle.read(MAX_BYTES + 1)
     except OSError as exc:
