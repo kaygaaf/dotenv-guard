@@ -68,7 +68,7 @@ It looks for:
 
 This is a short list, not a full secret scanner.
 
-Directory walks skip `.git`, `node_modules`, virtualenvs, and build folders. Only the first 1 MB of a file is scanned. A null byte in that chunk means the file is treated as binary.
+Directory walks skip `.git`, `node_modules`, virtualenvs, and build folders. They only read regular files, so a named pipe won't stall the scan. Only the first 1 MB of a file is scanned. A null byte in that chunk means the file is treated as binary.
 
 ## pre-commit
 

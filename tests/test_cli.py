@@ -77,6 +77,25 @@ class ScanCommandTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("app.py:1: AWS access key", buf.getvalue())
 
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "requires named pipes")
+    def test_default_scan_skips_pipes_and_still_checks_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            os.mkfifo(root / "events")
+            (root / "stream").symlink_to("events")
+            (root / ".env.local").touch()
+            proc = subprocess.run(
+                [sys.executable, "-m", "dotenv_guard"],
+                cwd=root,
+                env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(proc.stdout.strip(), ".env.local: env file")
+        self.assertEqual(proc.stderr, "")
+
     def test_clean_directory_prints_ok(self):
         from io import StringIO
         from contextlib import redirect_stdout
