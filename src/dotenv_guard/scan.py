@@ -256,6 +256,7 @@ def staged_names(repo: str) -> list[str]:
                 repo,
                 "diff",
                 "--cached",
+                "--no-relative",  # git show :path needs names from the repo root
                 "--name-only",
                 "--diff-filter=ACMRT",
                 "-z",

@@ -55,7 +55,7 @@ app/settings.py:18: AWS access key
 
 `.env.example` and `.env.sample` are allowed. `.env`, `.env.local`, `.env.production`, and any other `.env.*` are not. Case does not matter, so `.ENV` is blocked too.
 
-`check-staged` only looks at staged files. A file you have not `git add`ed is ignored. Use `scan` to walk a directory.
+`check-staged` checks staged files across the whole repo, even when you run it from a subdirectory with `diff.relative` enabled. It ignores unstaged edits. Use `scan` to walk a directory.
 
 It looks for:
 
