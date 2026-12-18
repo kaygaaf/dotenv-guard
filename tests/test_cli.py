@@ -144,6 +144,28 @@ class CheckStagedTest(unittest.TestCase):
         self.assertNotIn("later.py", output)
         self.assertNotIn(".env.example", output)
 
+    def test_check_staged_from_subdirectory_with_relative_diffs(self):
+        from io import StringIO
+        from contextlib import redirect_stdout
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            init_repo(repo)
+            git(repo, "config", "diff.relative", "true")
+            app = repo / "app"
+            app.mkdir()
+            (repo / ".env.local").touch()
+            (app / "settings.py").write_text(aws_key(), encoding="utf-8")
+            git(repo, "add", ".env.local", "app/settings.py")
+            with redirect_stdout(StringIO()) as buf:
+                code = main(["check-staged", "--repo", str(app)])
+
+        self.assertEqual(code, 1)
+        self.assertEqual(buf.getvalue().splitlines(), [
+            ".env.local: env file",
+            "app/settings.py:1: AWS access key",
+        ])
+
     def test_unstaged_edit_does_not_hide_the_index(self):
         from io import StringIO
         from contextlib import redirect_stdout
