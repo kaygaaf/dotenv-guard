@@ -53,7 +53,7 @@ A clean run prints `ok` and exits 0. If it finds something, it exits 1 and print
 app/settings.py:18: AWS access key
 ```
 
-`.env.example` and `.env.sample` are allowed. `.env`, `.env.local`, `.env.production`, and any other `.env.*` are not. Case does not matter, so `.ENV` is blocked too.
+`.env.example` and `.env.sample` are allowed. `.env`, `.env.local`, `.env.production`, and any other `.env.*` are not. Case does not matter, so `.ENV` is blocked too. `scan` also flags a symlink named `.env`, even if it points to `.env.example` or its target is missing.
 
 `check-staged` checks staged files across the whole repo, even when you run it from a subdirectory with `diff.relative` enabled. It ignores unstaged edits. Use `scan` to walk a directory.
 

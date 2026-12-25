@@ -174,6 +174,16 @@ def _scan_file(path: Path, seen: set[Path]) -> tuple[list[Finding], int]:
     return scan_content(display, data[:MAX_BYTES] if len(data) > MAX_BYTES else data), 0
 
 
+def _scan_env_link(path: Path, seen: set[Path]) -> tuple[list[Finding], int]:
+    # Git records the link's own name, even if its target is missing or shared.
+    label = Path(_display_path(path.parent)) / path.name
+    finding = Finding(label.as_posix(), None, "env file")
+    if not path.is_file():
+        return [finding], 0
+    found, errors = _scan_file(path.resolve(), seen)
+    return [finding, *found], errors
+
+
 def _scan_tree(root: Path, seen: set[Path]) -> tuple[list[Finding], int]:
     findings: list[Finding] = []
     errors = 0
@@ -192,7 +202,8 @@ def _scan_tree(root: Path, seen: set[Path]) -> tuple[list[Finding], int]:
         for name in dirnames:
             child = Path(dirpath) / name
             if is_blocked_env_filename(name):
-                findings.append(Finding(_display_path(child), None, "env file"))
+                label = Path(_display_path(child.parent)) / name
+                findings.append(Finding(label.as_posix(), None, "env file"))
                 continue
             if skip_dir(name):
                 continue
@@ -201,9 +212,12 @@ def _scan_tree(root: Path, seen: set[Path]) -> tuple[list[Finding], int]:
 
         for name in filenames:
             child = Path(dirpath) / name
-            if child.is_symlink() and not child.exists():
+            if is_blocked_env_filename(name) and child.is_symlink():
+                found, err = _scan_env_link(child, seen)
+            elif child.is_symlink() and not child.exists():
                 continue
-            found, err = _scan_file(child, seen)
+            else:
+                found, err = _scan_file(child, seen)
             findings.extend(found)
             errors += err
 
@@ -218,11 +232,13 @@ def scan_paths(paths: list[str]) -> tuple[list[Finding], int]:
 
     for raw in paths:
         path = Path(raw)
-        if not path.exists():
+        if is_blocked_env_filename(path.name) and path.is_symlink():
+            found, err = _scan_env_link(path, seen)
+        elif not path.exists():
             _warn(f"path not found: {raw}")
             errors += 1
             continue
-        if path.is_dir():
+        elif path.is_dir():
             found, err = _scan_tree(path, seen)
         elif path.is_file():
             found, err = _scan_file(path, seen)

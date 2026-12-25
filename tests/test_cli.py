@@ -96,6 +96,35 @@ class ScanCommandTest(unittest.TestCase):
         self.assertEqual(proc.stdout.strip(), ".env.local: env file")
         self.assertEqual(proc.stderr, "")
 
+    @unittest.skipUnless(os.name == "posix", "requires symlinks")
+    def test_scan_checks_link_names_even_when_the_target_was_scanned(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".env.example").write_text(aws_key(), encoding="utf-8")
+            (root / "config").mkdir()
+            (root / ".env.dir").symlink_to("config")
+            (root / ".env").symlink_to(".env.example")
+            (root / ".env.local").symlink_to("missing")
+            (root / ".env.sample").symlink_to(".env.example")
+            for args in ([], ["scan", ".env.example", ".env", ".env.dir", ".env.local", ".env.sample"]):
+                with self.subTest(args=args):
+                    proc = subprocess.run(
+                        [sys.executable, "-m", "dotenv_guard", *args],
+                        cwd=root,
+                        env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
+                        capture_output=True,
+                        text=True,
+                        timeout=5,
+                    )
+                    self.assertEqual(proc.returncode, 1)
+                    self.assertEqual(proc.stdout.splitlines(), [
+                        ".env: env file",
+                        ".env.dir: env file",
+                        ".env.example:1: AWS access key",
+                        ".env.local: env file",
+                    ])
+                    self.assertEqual(proc.stderr, "")
+
     def test_clean_directory_prints_ok(self):
         from io import StringIO
         from contextlib import redirect_stdout
