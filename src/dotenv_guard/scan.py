@@ -67,7 +67,7 @@ PATTERNS: tuple[_Pattern, ...] = (
     _compile("AWS access key", r"\bAKIA[0-9A-Z]{16}\b"),
     _compile(
         "AWS secret key",
-        r"""(?i)\baws_secret_access_key\b\s*[=:]\s*['"]?[A-Za-z0-9/+=]{40}""",
+        r"""(?i)\baws_secret_access_key\b['"]?\s*[=:]\s*['"]?[A-Za-z0-9/+=]{40}""",
     ),
     _compile("Stripe live key", r"\bsk_live_[0-9a-zA-Z]{24,}\b"),
     _compile("Stripe live key", r"\brk_live_[0-9a-zA-Z]{24,}\b"),

@@ -67,6 +67,16 @@ class PatternTest(unittest.TestCase):
                 found = scan_content("secret.txt", f"prefix {token} suffix\n".encode())
                 self.assertEqual(found, [Finding("secret.txt", 1, reason)])
 
+    def test_quoted_aws_secret_field(self):
+        value = "Z" * 40
+        for field in ('"aws_secret_access_key"', "'AWS_SECRET_ACCESS_KEY'"):
+            with self.subTest(field=field):
+                text = f'"old_aws_secret_access_key": "{value}",\n{field}: "{value}"'
+                self.assertEqual(
+                    scan_content("config.yml", text.encode()),
+                    [Finding("config.yml", 2, "AWS secret key")],
+                )
+
     def test_line_number_and_ignores_lookalikes(self):
         text = "\n".join(
             [
