@@ -59,7 +59,7 @@ app/settings.py:18: AWS access key
 
 It looks for:
 
-- AWS access key ids (`AKIA...`) and `aws_secret_access_key` assignments
+- AWS access key ids (`AKIA...`) and `aws_secret_access_key` assignments, including quoted field names in JSON and YAML
 - Stripe live keys (`sk_live_...`, `rk_live_...`)
 - PEM private keys
 - GitHub tokens (`ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`)
